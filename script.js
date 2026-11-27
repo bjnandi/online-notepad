@@ -10,6 +10,146 @@ const lineCount = document.querySelector("#lineCount");
 const wordCount = document.querySelector("#wordCount");
 const charCount = document.querySelector("#charCount");
 
+// ============= THREE.JS 3D BACKGROUND =============
+function initThreeJS() {
+  // Scene setup
+  const container = document.getElementById("canvas-container");
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0xf4c84c, 0.1);
+  container.appendChild(renderer.domElement);
+  
+  camera.position.z = 5;
+  
+  // Create floating cubes
+  const geometry = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+  const material = new THREE.MeshPhongMaterial({ 
+    color: 0x1685a5,
+    emissive: 0x0a3d4a,
+    wireframe: false,
+    shininess: 100
+  });
+  
+  const cubes = [];
+  for (let i = 0; i < 8; i++) {
+    const cube = new THREE.Mesh(geometry, material.clone());
+    cube.position.set(
+      (Math.random() - 0.5) * 15,
+      (Math.random() - 0.5) * 15,
+      (Math.random() - 0.5) * 15
+    );
+    cube.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    cube.velocity = {
+      x: (Math.random() - 0.5) * 0.02,
+      y: (Math.random() - 0.5) * 0.02,
+      z: (Math.random() - 0.5) * 0.02,
+      rx: (Math.random() - 0.5) * 0.01,
+      ry: (Math.random() - 0.5) * 0.01,
+      rz: (Math.random() - 0.5) * 0.01
+    };
+    scene.add(cube);
+    cubes.push(cube);
+  }
+  
+  // Add floating spheres
+  const sphereGeometry = new THREE.SphereGeometry(0.3, 32, 32);
+  const sphereMaterial = new THREE.MeshPhongMaterial({ 
+    color: 0xf4c84c,
+    emissive: 0xa68c3f,
+    wireframe: false,
+    shininess: 80
+  });
+  
+  const spheres = [];
+  for (let i = 0; i < 5; i++) {
+    const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial.clone());
+    sphere.position.set(
+      (Math.random() - 0.5) * 20,
+      (Math.random() - 0.5) * 20,
+      (Math.random() - 0.5) * 20
+    );
+    sphere.velocity = {
+      x: (Math.random() - 0.5) * 0.015,
+      y: (Math.random() - 0.5) * 0.015,
+      z: (Math.random() - 0.5) * 0.015
+    };
+    scene.add(sphere);
+    spheres.push(sphere);
+  }
+  
+  // Add lights
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambientLight);
+  
+  const pointLight1 = new THREE.PointLight(0x1685a5, 1);
+  pointLight1.position.set(10, 10, 10);
+  scene.add(pointLight1);
+  
+  const pointLight2 = new THREE.PointLight(0xf4c84c, 0.8);
+  pointLight2.position.set(-10, -10, 10);
+  scene.add(pointLight2);
+  
+  // Animation loop
+  function animate() {
+    requestAnimationFrame(animate);
+    
+    // Animate cubes
+    cubes.forEach(cube => {
+      cube.position.x += cube.velocity.x;
+      cube.position.y += cube.velocity.y;
+      cube.position.z += cube.velocity.z;
+      
+      cube.rotation.x += cube.velocity.rx;
+      cube.rotation.y += cube.velocity.ry;
+      cube.rotation.z += cube.velocity.rz;
+      
+      // Wrap around
+      if (cube.position.x > 10) cube.position.x = -10;
+      if (cube.position.x < -10) cube.position.x = 10;
+      if (cube.position.y > 10) cube.position.y = -10;
+      if (cube.position.y < -10) cube.position.y = 10;
+      if (cube.position.z > 10) cube.position.z = -10;
+      if (cube.position.z < -10) cube.position.z = 10;
+    });
+    
+    // Animate spheres
+    spheres.forEach(sphere => {
+      sphere.position.x += sphere.velocity.x;
+      sphere.position.y += sphere.velocity.y;
+      sphere.position.z += sphere.velocity.z;
+      
+      // Wrap around
+      if (sphere.position.x > 12) sphere.position.x = -12;
+      if (sphere.position.x < -12) sphere.position.x = 12;
+      if (sphere.position.y > 12) sphere.position.y = -12;
+      if (sphere.position.y < -12) sphere.position.y = 12;
+      if (sphere.position.z > 12) sphere.position.z = -12;
+      if (sphere.position.z < -12) sphere.position.z = 12;
+    });
+    
+    renderer.render(scene, camera);
+  }
+  animate();
+  
+  // Handle window resize
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+// Initialize Three.js when DOM is ready
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initThreeJS);
+} else {
+  initThreeJS();
+}
+// ============= END THREE.JS =============
+
 const STORAGE_KEY = "notepad-app-tabs";
 const LEGACY_STORAGE_KEY = "notepad-app-draft";
 let saveTimer;
