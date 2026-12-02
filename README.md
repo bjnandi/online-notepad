@@ -135,7 +135,7 @@ This application is built with accessibility in mind:
 
 This application is fully optimized for search engines and AI indexing:
 
-- **Structured Data** - JSON-LD schema markup for rich snippets
+- **Structured Data** - JSON-LD schema markup for rich snippets.
 - **Meta Tags** - Comprehensive SEO meta tags including Open Graph and Twitter Card
 - **Semantic HTML** - Proper semantic structure for better understanding
 - **Accessible Content** - Accessible to AI crawlers and screen readers
